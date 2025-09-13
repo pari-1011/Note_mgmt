@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload PYQ - University Notes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-progress {
+        display: none;
+    }
+    .file-info {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        display: none;
+    }
+    .form-section {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex align-items-center mb-4">
+                <div>
+                    <h2 class="text-success mb-1">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload PYQ
+                    </h2>
+                    <p class="text-muted mb-0">Share previous year question papers with students</p>
+                </div>
+                <div class="ms-auto">
+                    <a href="{% url 'pyqs:list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to PYQs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Upload Form -->
+            <form method="post" enctype="multipart/form-data" id="uploadForm">
+                {% csrf_token %}
+                
+                <!-- Academic Information -->
+                <div class="form-section">
+                    <h5 class="mb-3">
+                        <i class="bi bi-building me-2 text-success"></i>Academic Information
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.department.id_for_label }}" class="form-label">
+                                Department <span class="text-danger">*</span>
+                            </label>
+                            {{ form.department }}
+                            {% if form.department.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.department.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.semester_name.id_for_label }}" class="form-label">
+                                Semester <span class="text-danger">*</span>
+                            </label>
+                            {{ form.semester_name }}
+                            {% if form.semester_name.help_text %}
+                                <div class="form-text">{{ form.semester_name.help_text }}</div>
+                            {% endif %}
+                            {% if form.semester_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.semester_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.subject_name.id_for_label }}" class="form-label">
+                                Subject Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.subject_name }}
+                            {% if form.subject_name.help_text %}
+                                <div class="form-text">{{ form.subject_name.help_text }}</div>
+                            {% endif %}
+                            {% if form.subject_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.subject_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PYQ Details -->
+                <div class="form-section">
+                    <h5 class="mb-3">
+                        <i class="bi bi-file-earmark-text me-2 text-success"></i>PYQ Details
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                Title <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.title.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.exam_year.id_for_label }}" class="form-label">
+                                Exam Year <span class="text-danger">*</span>
+                            </label>
+                            {{ form.exam_year }}
+                            {% if form.exam_year.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.exam_year.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.exam_type.id_for_label }}" class="form-label">
+                                Exam Type <span class="text-danger">*</span>
+                            </label>
+                            {{ form.exam_type }}
+                            {% if form.exam_type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.exam_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            Description
+                        </label>
+                        {{ form.description }}
+                        <div class="form-text">
+                            Additional details about the question paper (optional)
+                        </div>
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.description.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="form-section">
+                    <h5 class="mb-3">
+                        <i class="bi bi-file-earmark-arrow-up me-2 text-success"></i>File Upload
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.file.id_for_label }}" class="form-label">
+                            PYQ File <span class="text-danger">*</span>
+                        </label>
+                        {{ form.file }}
+                        <div class="form-text">
+                            <strong>Allowed formats:</strong> PDF, DOC, DOCX, JPG, PNG<br>
+                            <strong>Maximum size:</strong> 50MB
+                        </div>
+                        {% if form.file.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.file.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- File Info Display -->
+                    <div id="file-info" class="file-info">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-file-earmark text-success fs-4 me-2"></i>
+                            <div>
+                                <div id="file-name" class="fw-bold"></div>
+                                <div id="file-size" class="text-muted small"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Progress -->
+                <div class="upload-progress mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div>
+                        <span>Uploading...</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'pyqs:list' %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="bi bi-x-lg me-1"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload PYQ
+                    </button>
+                </div>
+                
+                <!-- Important Notice -->
+                <div class="alert alert-info mt-3 d-flex align-items-start">
+                    <i class="bi bi-info-circle me-2 fs-5 mt-1"></i>
+                    <div>
+                        <strong>Please Note:</strong> 
+                        Your uploaded PYQ will be reviewed by administrators before becoming visible to other users. 
+                        You'll be notified once it's approved.
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // File info display
+    const fileInput = document.getElementById('id_file');
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.style.display = 'block';
+        } else {
+            fileInfo.style.display = 'none';
+        }
+    });
+    
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    // Form submission with progress
+    const form = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadProgress = document.querySelector('.upload-progress');
+    
+    form.addEventListener('submit', function() {
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Uploading...';
+        submitBtn.disabled = true;
+        uploadProgress.style.display = 'block';
+    });
+});
+</script>
+{% endblock %}

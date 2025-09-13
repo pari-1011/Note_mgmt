@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Notes - University Notes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-primary mb-1">
+                        <i class="bi bi-search me-2"></i>Advanced Search - Notes
+                    </h2>
+                    <p class="text-muted mb-0">
+                        {% if total_results %}
+                            Found {{ total_results }} result{{ total_results|pluralize }}
+                        {% else %}
+                            Use filters below to find specific notes
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'notes:list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Notes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Search Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-funnel me-2"></i>Search Filters
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.q.id_for_label }}" class="form-label">
+                                    <i class="bi bi-search me-1"></i>Search Keywords
+                                </label>
+                                {{ form.q }}
+                                <div class="form-text">Search in title, description, or subject name</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.department.id_for_label }}" class="form-label">
+                                    <i class="bi bi-building me-1"></i>Department
+                                </label>
+                                {{ form.department }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.semester.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar me-1"></i>Semester
+                                </label>
+                                {{ form.semester }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.subject.id_for_label }}" class="form-label">
+                                    <i class="bi bi-book me-1"></i>Subject
+                                </label>
+                                {{ form.subject }}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-2"></i>Search Notes
+                            </button>
+                            <a href="{% url 'notes:search' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Reset Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    {% if page_obj %}
+        <div class="row">
+            {% for note in page_obj %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-1">{{ note.title|truncatechars:50 }}</h5>
+                                {% if note.approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-building me-1"></i>{{ note.subject.semester.department.code }}
+                                    <span class="mx-2">|</span>
+                                    <i class="bi bi-book me-1"></i>{{ note.subject.code }}
+                                    <span class="mx-2">|</span>
+                                    <i class="bi bi-calendar me-1"></i>Sem {{ note.subject.semester.number }}
+                                </small>
+                            </div>
+
+                            {% if note.description %}
+                                <p class="card-text text-muted small">{{ note.description|truncatechars:80 }}</p>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span>
+                                        <i class="bi bi-person me-1"></i>{{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-calendar me-1"></i>{{ note.created_at|date:"M d" }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group btn-group-sm">
+                                    <span class="btn btn-outline-secondary disabled">
+                                        <i class="bi bi-download me-1"></i>{{ note.download_count }}
+                                    </span>
+                                    <span class="btn btn-outline-secondary disabled">
+                                        <i class="bi bi-heart me-1"></i>{{ note.likes_count }}
+                                    </span>
+                                </div>
+                                
+                                <a href="{% url 'notes:detail' note.pk %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-eye me-1"></i>View
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent border-top-0">
+                            <small class="text-muted">
+                                {{ note.file_extension|upper }} • {{ note.file_size|filesizeformat }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    {% if request.GET %}
+                        <i class="bi bi-search display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No Results Found</h3>
+                        <p class="text-muted mb-4">
+                            Try adjusting your search criteria or browse all notes.
+                        </p>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{% url 'notes:search' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Reset Search
+                            </a>
+                            <a href="{% url 'notes:list' %}" class="btn btn-primary">
+                                <i class="bi bi-journal-text me-1"></i>Browse All Notes
+                            </a>
+                        </div>
+                    {% else %}
+                        <i class="bi bi-funnel display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">Advanced Search</h3>
+                        <p class="text-muted mb-4">
+                            Use the filters above to find specific notes by department, semester, subject, or keywords.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

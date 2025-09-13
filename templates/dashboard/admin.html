@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - University Notes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-danger">
+                    <i class="bi bi-gear me-2"></i>Admin Dashboard
+                </h2>
+                <div>
+                    <span class="badge bg-danger fs-6 me-2">{{ user.get_full_name|default:user.username }}</span>
+                    <a href="/admin/" class="btn btn-outline-danger">Django Admin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-people fs-1"></i>
+                    <h4>{{ total_users }}</h4>
+                    <p class="mb-0 small">Total Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-check fs-1"></i>
+                    <h4>{{ pending_teachers }}</h4>
+                    <p class="mb-0 small">Pending Teachers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-journal-text fs-1"></i>
+                    <h4>{{ total_notes }}</h4>
+                    <p class="mb-0 small">Total Notes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock fs-1"></i>
+                    <h4>{{ pending_notes }}</h4>
+                    <p class="mb-0 small">Pending Notes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-text fs-1"></i>
+                    <h4>{{ total_pyqs }}</h4>
+                    <p class="mb-0 small">Total PYQs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-fill fs-1"></i>
+                    <h4>{{ pending_pyqs }}</h4>
+                    <p class="mb-0 small">Pending PYQs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Admin Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'dashboard:admin_users' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-people me-2"></i>Manage Users
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/notes/department/" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-building me-2"></i>Manage Departments
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/notes/note/" class="btn btn-warning btn-lg w-100">
+                                <i class="bi bi-journal-check me-2"></i>Moderate Notes
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/admin/pyqs/pyq/" class="btn btn-info btn-lg w-100">
+                                <i class="bi bi-file-check me-2"></i>Moderate PYQs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Moderation -->
+    {% if pending_teachers > 0 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                <div class="flex-grow-1">
+                    <h5 class="alert-heading">Pending Teacher Approvals</h5>
+                    <p class="mb-0">{{ pending_teachers }} teacher account{{ pending_teachers|pluralize }} require{{ pending_teachers|pluralize:"s," }} your approval.</p>
+                </div>
+                <a href="/admin/authentication/customuser/?approved__exact=0&role__exact=teacher" class="btn btn-warning">Review Teachers</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Pending Notes Moderation -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-warning">
+                        <i class="bi bi-clock me-2"></i>Pending Notes 
+                        {% if pending_notes > 0 %}
+                            <span class="badge bg-warning text-dark">{{ pending_notes }}</span>
+                        {% endif %}
+                    </h5>
+                    <a href="/admin/notes/note/?approved__exact=0" class="btn btn-sm btn-outline-warning">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_notes %}
+                        <div class="list-group list-group-flush">
+                            {% for note in recent_notes %}
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{ note.title|truncatechars:40 }}</h6>
+                                            <p class="mb-1 text-muted small">
+                                                <i class="bi bi-book me-1"></i>{{ note.subject.code }}
+                                                <span class="ms-2">
+                                                    <i class="bi bi-person me-1"></i>{{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}
+                                                </span>
+                                            </p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar me-1"></i>{{ note.created_at|date:"M d, Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-warning text-dark mb-1">Pending</span>
+                                            <br>
+                                            <a href="{% url 'notes:detail' note.pk %}" class="btn btn-sm btn-outline-primary me-1">View</a>
+                                            <a href="/admin/notes/note/{{ note.pk }}/change/" class="btn btn-sm btn-warning">Moderate</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-check-circle fs-1 mb-3 text-success"></i>
+                            <p>No pending notes to review.</p>
+                            <small>All notes have been moderated!</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending PYQs Moderation -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-warning">
+                        <i class="bi bi-clock-fill me-2"></i>Pending PYQs
+                        {% if pending_pyqs > 0 %}
+                            <span class="badge bg-warning text-dark">{{ pending_pyqs }}</span>
+                        {% endif %}
+                    </h5>
+                    <a href="/admin/pyqs/pyq/?approved__exact=0" class="btn btn-sm btn-outline-warning">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_pyqs %}
+                        <div class="list-group list-group-flush">
+                            {% for pyq in recent_pyqs %}
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{ pyq.title|truncatechars:40 }}</h6>
+                                            <p class="mb-1 text-muted small">
+                                                <i class="bi bi-book me-1"></i>{{ pyq.subject.code }}
+                                                <span class="ms-2">
+                                                    <i class="bi bi-calendar me-1"></i>{{ pyq.exam_year }}
+                                                </span>
+                                                <span class="ms-2">
+                                                    <i class="bi bi-file-text me-1"></i>{{ pyq.get_exam_type_display }}
+                                                </span>
+                                            </p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-person me-1"></i>{{ pyq.uploaded_by.get_full_name|default:pyq.uploaded_by.username }}
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-warning text-dark mb-1">Pending</span>
+                                            <br>
+                                            <a href="{% url 'pyqs:detail' pyq.pk %}" class="btn btn-sm btn-outline-primary me-1">View</a>
+                                            <a href="/admin/pyqs/pyq/{{ pyq.pk }}/change/" class="btn btn-sm btn-warning">Moderate</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-check-circle fs-1 mb-3 text-success"></i>
+                            <p>No pending PYQs to review.</p>
+                            <small>All PYQs have been moderated!</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>System Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h4 class="text-success">{{ total_notes|add:total_pyqs }}</h4>
+                                <p class="text-muted mb-0">Total Resources</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h4 class="text-primary">{{ total_users }}</h4>
+                                <p class="text-muted mb-0">Active Users</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border-end">
+                                <h4 class="text-warning">{{ pending_notes|add:pending_pyqs }}</h4>
+                                <p class="text-muted mb-0">Pending Moderation</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-info">{{ pending_teachers }}</h4>
+                            <p class="text-muted mb-0">Teacher Approvals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

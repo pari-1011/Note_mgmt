@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Notes - University Notes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-primary mb-1">
+                        <i class="bi bi-journal-text me-2"></i>Browse Notes
+                    </h2>
+                    <p class="text-muted mb-0">
+                        {% if total_count %}
+                            Showing {{ total_count }} note{{ total_count|pluralize }}
+                        {% else %}
+                            No notes available
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    {% if user.is_teacher or user.is_student %}
+                        <a href="{% url 'notes:upload' %}" class="btn btn-primary">
+                            <i class="bi bi-cloud-upload me-2"></i>Upload Note
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'notes:search' %}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-search me-2"></i>Advanced Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body py-3">
+                    <form method="get" class="d-flex gap-3 align-items-end">
+                        <div class="flex-grow-1">
+                            <input type="search" name="q" class="form-control" placeholder="Search notes by title or subject..." value="{{ search_query }}">
+                        </div>
+                        <div style="min-width: 200px;">
+                            {{ filter_form.department }}
+                        </div>
+                        <div style="min-width: 150px;">
+                            {{ filter_form.sort }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        {% if search_query or request.GET.department or request.GET.sort %}
+                            <a href="{% url 'notes:list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i>
+                            </a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Grid -->
+    {% if page_obj %}
+        <div class="row">
+            {% for note in page_obj %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-1">{{ note.title|truncatechars:50 }}</h5>
+                                {% if note.approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-building me-1"></i>{{ note.subject.semester.department.code }}
+                                    <span class="mx-2">|</span>
+                                    <i class="bi bi-book me-1"></i>{{ note.subject.code }}
+                                </small>
+                            </div>
+
+                            {% if note.description %}
+                                <p class="card-text text-muted small">{{ note.description|truncatechars:100 }}</p>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span>
+                                        <i class="bi bi-person me-1"></i>{{ note.uploaded_by.get_full_name|default:note.uploaded_by.username }}
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-calendar me-1"></i>{{ note.created_at|date:"M d, Y" }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group btn-group-sm">
+                                    <span class="btn btn-outline-secondary disabled">
+                                        <i class="bi bi-download me-1"></i>{{ note.download_count }}
+                                    </span>
+                                    <span class="btn btn-outline-secondary disabled">
+                                        <i class="bi bi-heart me-1"></i>{{ note.likes_count }}
+                                    </span>
+                                </div>
+                                
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'notes:detail' note.pk %}" class="btn btn-primary">
+                                        <i class="bi bi-eye me-1"></i>View
+                                    </a>
+                                    {% if note.approved %}
+                                        <a href="{% url 'notes:download' note.pk %}" class="btn btn-outline-primary">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent border-top-0">
+                            <small class="text-muted">
+                                File: {{ note.file_extension|upper }} 
+                                {% if note.file_size %}
+                                    • {{ note.file_size|filesizeformat }}
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.department %}&department={{ request.GET.department }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.department %}&department={{ request.GET.department }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.department %}&department={{ request.GET.department }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}{% if request.GET.department %}&department={{ request.GET.department }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-journal-x display-1 text-muted mb-3"></i>
+                    <h3 class="text-muted">No Notes Found</h3>
+                    <p class="text-muted mb-4">
+                        {% if search_query %}
+                            No notes match your search criteria.
+                        {% else %}
+                            Be the first to share notes with your fellow students!
+                        {% endif %}
+                    </p>
+                    {% if user.is_teacher or user.is_student %}
+                        <a href="{% url 'notes:upload' %}" class="btn btn-primary">
+                            <i class="bi bi-cloud-upload me-2"></i>Upload First Note
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome - University Notes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="row align-items-center mb-5">
+        <div class="col-lg-6">
+            <div class="hero-content">
+                <h1 class="display-4 fw-bold text-primary mb-4">
+                    University Notes Management System
+                </h1>
+                <p class="lead mb-4">
+                    Your one-stop platform for accessing lecture notes, previous year question papers, 
+                    and academic resources. Join thousands of students and teachers sharing knowledge.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'authentication:signup' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus me-2"></i>Get Started
+                    </a>
+                    <a href="{% url 'authentication:login' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="hero-image text-center">
+                <i class="bi bi-book-fill text-primary" style="font-size: 15rem; opacity: 0.1;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Key Features</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-journal-text text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">Lecture Notes</h5>
+                    <p class="card-text">
+                        Access and share lecture notes organized by department, semester, and subject.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-file-earmark-text text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">Previous Year Papers</h5>
+                    <p class="card-text">
+                        Browse and download previous year question papers for exam preparation.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 text-center border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-people text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">Collaborative Learning</h5>
+                    <p class="card-text">
+                        Students and teachers can contribute resources to help each other succeed.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Roles Section -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Join as</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white text-center">
+                    <i class="bi bi-mortarboard me-2"></i>Student
+                </div>
+                <div class="card-body text-center">
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Browse & download notes</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Access PYQs</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Upload your own notes</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Like & comment on resources</li>
+                    </ul>
+                    <a href="{% url 'authentication:signup' %}" class="btn btn-primary">Join as Student</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white text-center">
+                    <i class="bi bi-person-badge me-2"></i>Teacher
+                </div>
+                <div class="card-body text-center">
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Upload lecture materials</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Share question papers</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Manage your uploads</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Track download analytics</li>
+                    </ul>
+                    <a href="{% url 'authentication:signup' %}" class="btn btn-success">Join as Teacher</a>
+                    <small class="d-block mt-2 text-muted">*Requires admin approval</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white text-center">
+                    <i class="bi bi-gear me-2"></i>Administrator
+                </div>
+                <div class="card-body text-center">
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Manage departments & subjects</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Approve teacher accounts</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>Moderate content</li>
+                        <li><i class="bi bi-check-circle text-success me-2"></i>System analytics</li>
+                    </ul>
+                    <a href="{% url 'authentication:signup' %}" class="btn btn-info">Join as Admin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
